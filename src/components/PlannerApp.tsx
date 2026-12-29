@@ -421,9 +421,9 @@ export function PlannerApp() {
           <button
             type="button"
             onClick={() => setChatOpen(true)}
-            className="btn-secondary text-xs border-brand-200 text-brand-700 bg-brand-50/40 hover:bg-brand-50"
+            className="btn-ai"
           >
-            <Bot className="h-4 w-4" />
+            <Bot className="h-4 w-4 animate-bob" />
             Ask AI Planner
           </button>
         </header>

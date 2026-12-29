@@ -35,12 +35,12 @@ export function LoginView({ demoUsers, onLogin }: LoginViewProps) {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#f6f7fb]">
       {/* Left Brand Panel */}
-      <div className="lg:w-[46%] bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none animate-float" />
-        <div className="absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl pointer-events-none animate-float-delayed" />
+      <div className="lg:w-[46%] bg-animated-hero text-white p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl pointer-events-none animate-float" />
+        <div className="absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl pointer-events-none animate-float-delayed" />
 
         <div className="relative z-10 flex items-center gap-3 animate-fade-in">
-          <div className="h-10 w-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center backdrop-blur">
+          <div className="h-10 w-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center backdrop-blur animate-bob">
             <GraduationCap className="h-5 w-5 text-white" />
           </div>
           <div>
@@ -51,7 +51,7 @@ export function LoginView({ demoUsers, onLogin }: LoginViewProps) {
 
         <div className="relative z-10 my-12 lg:my-0 max-w-md animate-fade-in-up delay-100">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-indigo-100 mb-6">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+            <Sparkles className="h-3.5 w-3.5 text-amber-300 animate-pulse" />
             Agentic Admissions Marketing
           </div>
           <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight leading-tight">
@@ -98,22 +98,22 @@ export function LoginView({ demoUsers, onLogin }: LoginViewProps) {
           </div>
 
           {error && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 animate-shake">
               {error}
             </div>
           )}
 
           <div className="space-y-3">
-            {demoUsers.map((user) => {
+            {demoUsers.map((user, idx) => {
               const isMarketing = user.role === 'MARKETING';
-              const isLoading = loadingId === user.id;
               return (
                 <button
                   key={user.id}
                   type="button"
                   disabled={loadingId !== null}
                   onClick={() => handleSelect(user.id)}
-                  className={`w-full text-left card p-5 transition hover:shadow-soft group ${
+                  style={{ animationDelay: `${200 + idx * 80}ms` }}
+                  className={`w-full text-left card-interactive p-5 group animate-fade-in-up ${
                     isMarketing
                       ? 'hover:border-brand-400'
                       : 'hover:border-amber-400'

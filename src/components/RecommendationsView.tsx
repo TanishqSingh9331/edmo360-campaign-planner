@@ -13,6 +13,7 @@ import {
 import type { Campaign, CampaignRecommendation } from '@/types/domain';
 import { CHANNEL_SPECS } from '@/lib/constants';
 import { computeEstimatedRegistrations, formatCurrency } from '@/lib/format';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface RecommendationsViewProps {
   campaign: Campaign;
@@ -129,12 +130,13 @@ export function RecommendationsView({
               Projected vs Registration Goal
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-2xl font-semibold text-slate-900">
-                {selectedEstRegs}
-              </span>
+              <AnimatedNumber
+                value={selectedEstRegs}
+                className="text-2xl font-semibold text-slate-900 tabular-nums"
+              />
               <span className="text-sm text-slate-500">/ {goal} goal</span>
               <span
-                className={`ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                className={`ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors duration-300 ${
                   goalDiff >= 0
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-amber-50 text-amber-700'
@@ -159,13 +161,13 @@ export function RecommendationsView({
               Selected Paid Budget
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span
-                className={`text-2xl font-semibold ${
+              <AnimatedNumber
+                value={selectedPaidBudget}
+                formatter={formatCurrency}
+                className={`text-2xl font-semibold tabular-nums ${
                   overPaidCap ? 'text-amber-700' : 'text-slate-900'
                 }`}
-              >
-                {formatCurrency(selectedPaidBudget)}
-              </span>
+              />
               <span className="text-sm text-slate-500">
                 / {formatCurrency(campaign.brief.paidBudget)} cap
               </span>

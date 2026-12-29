@@ -260,7 +260,7 @@ export function DraftsView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Asset List */}
         <div className="lg:col-span-4 space-y-2">
-          {campaign.assets.map((asset) => {
+          {campaign.assets.map((asset, idx) => {
             const Icon = iconForAsset(asset);
             const issues = runAssetChecks(asset);
             const isSelected = selectedAsset?.id === asset.id;
@@ -269,18 +269,19 @@ export function DraftsView({
               <button
                 key={asset.id}
                 type="button"
+                style={{ animationDelay: `${idx * 45}ms` }}
                 onClick={() => setSelectedId(asset.id)}
-                className={`w-full text-left card p-3.5 transition ${
+                className={`w-full text-left card-interactive p-3.5 animate-fade-in-up ${
                   isSelected
-                    ? 'border-brand-500 ring-1 ring-brand-500/20 bg-white shadow-soft'
+                    ? 'border-brand-500 ring-1 ring-brand-500/25 bg-white shadow-soft translate-x-1'
                     : 'hover:border-slate-300 bg-white/85'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div
-                      className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        isSelected ? 'bg-brand-50 text-brand-600' : 'bg-slate-100 text-slate-500'
+                      className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                        isSelected ? 'bg-brand-50 text-brand-600 scale-110' : 'bg-slate-100 text-slate-500'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -295,9 +296,9 @@ export function DraftsView({
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold transition-all ${
                       issues.length > 0
-                        ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                        ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 animate-pulse'
                         : asset.status === 'APPROVED'
                         ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
                         : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
@@ -316,11 +317,12 @@ export function DraftsView({
         {/* Asset Editor & Live Compliance Inspector */}
         {selectedAsset && draftContent && (
           <div
-            className={`lg:col-span-8 card overflow-hidden transition-all duration-300 ${
+            key={selectedAsset.id}
+            className={`lg:col-span-8 card overflow-hidden animate-fade-in-up ${
               flashMode === 'emerald'
-                ? 'animate-flash-emerald border-emerald-300'
+                ? 'animate-flash-emerald border-emerald-400'
                 : flashMode === 'indigo'
-                ? 'animate-flash-indigo border-brand-300'
+                ? 'animate-flash-indigo border-brand-400'
                 : ''
             }`}
           >

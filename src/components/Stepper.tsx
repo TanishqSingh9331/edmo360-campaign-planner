@@ -90,21 +90,21 @@ export function Stepper({ activeTab, onSelect, campaign }: StepperProps) {
             type="button"
             disabled={!step.enabled}
             onClick={() => onSelect(step.id)}
-            className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition shrink-0 ${
+            className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 shrink-0 ${
               isActive
-                ? 'border-brand-500 bg-brand-50/70 text-brand-800 shadow-sm'
+                ? 'border-brand-500 bg-brand-50/80 text-brand-800 shadow-sm -translate-y-0.5'
                 : step.enabled
-                ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                ? 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.97]'
                 : 'border-slate-200/60 bg-slate-50 text-slate-400 cursor-not-allowed'
             }`}
           >
             <div
-              className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+              className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 ${
                 step.done
                   ? 'bg-emerald-100 text-emerald-700'
                   : isActive
-                  ? 'bg-brand-600 text-white'
-                  : 'bg-slate-100 text-slate-500'
+                  ? 'bg-brand-600 text-white scale-110 shadow-sm'
+                  : 'bg-slate-100 text-slate-500 group-hover:scale-105'
               }`}
             >
               {step.done && step.id !== 'audit' ? (
