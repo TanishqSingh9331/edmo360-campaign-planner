@@ -90,21 +90,21 @@ export function Stepper({ activeTab, onSelect, campaign }: StepperProps) {
             type="button"
             disabled={!step.enabled}
             onClick={() => onSelect(step.id)}
-            className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 shrink-0 ${
+            className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-250 shrink-0 ${
               isActive
-                ? 'border-brand-500 bg-brand-50/80 text-brand-800 shadow-sm -translate-y-0.5'
+                ? 'border-brand-500 bg-indigo-50/90 text-brand-800 shadow-[0_0_20px_-6px_rgba(99,102,241,0.5)] -translate-y-0.5 dark:border-cyan-400/70 dark:bg-cyan-500/15 dark:text-cyan-100 dark:shadow-[0_0_22px_-6px_rgba(34,211,238,0.65)]'
                 : step.enabled
-                ? 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.97]'
-                : 'border-slate-200/60 bg-slate-50 text-slate-400 cursor-not-allowed'
+                ? 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.96] dark:border-white/10 dark:bg-[#0d1324]/85 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:bg-slate-800/80'
+                : 'border-slate-200/60 bg-slate-50 text-slate-400 cursor-not-allowed dark:border-white/5 dark:bg-slate-900/40 dark:text-slate-600'
             }`}
           >
             <div
               className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 ${
                 step.done
-                  ? 'bg-emerald-100 text-emerald-700'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
                   : isActive
-                  ? 'bg-brand-600 text-white scale-110 shadow-sm'
-                  : 'bg-slate-100 text-slate-500 group-hover:scale-105'
+                  ? 'bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white scale-110 shadow-[0_0_12px_rgba(34,211,238,0.6)]'
+                  : 'bg-slate-100 text-slate-500 group-hover:scale-110 dark:bg-white/10 dark:text-slate-300'
               }`}
             >
               {step.done && step.id !== 'audit' ? (
@@ -119,7 +119,9 @@ export function Stepper({ activeTab, onSelect, campaign }: StepperProps) {
               </div>
               <div
                 className={`text-[11px] leading-tight mt-0.5 whitespace-nowrap ${
-                  isActive ? 'text-brand-600' : 'text-slate-500'
+                  isActive
+                    ? 'text-indigo-600 dark:text-cyan-300'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {step.sublabel}

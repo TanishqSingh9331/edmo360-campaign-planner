@@ -28,6 +28,7 @@ import { DraftsView } from './DraftsView';
 import { LaunchView } from './LaunchView';
 import { AuditView } from './AuditView';
 import { ChatPanel } from './ChatPanel';
+import { ThemeToggle } from './ThemeToggle';
 
 function statusBadge(status: Campaign['status']) {
   switch (status) {
@@ -250,9 +251,9 @@ export function PlannerApp() {
 
   if (initializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f6f7fb]">
-        <div className="flex items-center gap-3 text-sm text-slate-600">
-          <div className="h-5 w-5 rounded-full border-2 border-brand-600 border-t-transparent animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#f4f6fc] dark:dark-aurora-bg transition-colors duration-500">
+        <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+          <div className="h-5 w-5 rounded-full border-2 border-brand-600 dark:border-cyan-400 border-t-transparent animate-spin" />
           Loading EDMO 360 Campaign Planner…
         </div>
       </div>
@@ -268,21 +269,21 @@ export function PlannerApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#f6f7fb]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#f4f6fc] dark:dark-aurora-bg transition-colors duration-500">
       {/* Left Sidebar */}
-      <aside className="lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0">
+      <aside className="lg:w-72 bg-white dark:bg-[#090e1c]/95 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-white/10 flex flex-col shrink-0 transition-colors duration-300">
         {/* Brand */}
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-[0_0_16px_-4px_rgba(34,211,238,0.5)]">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-900 leading-none">EDMO 360</p>
-              <p className="text-[11px] text-slate-500 mt-1 leading-none">Connected University</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white leading-none">EDMO 360</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-none">Connected University</p>
             </div>
           </div>
-          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
+          <span className="rounded-full bg-brand-50 dark:bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-brand-700 dark:text-cyan-300">
             PLANNER
           </span>
         </div>
@@ -309,17 +310,19 @@ export function PlannerApp() {
             return (
               <div
                 key={camp.id}
-                className={`group flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 cursor-pointer transition ${
+                className={`group flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 cursor-pointer transition-all duration-200 ${
                   isSelected
-                    ? 'bg-brand-50/80 border border-brand-200'
-                    : 'hover:bg-slate-50 border border-transparent'
+                    ? 'bg-brand-50/80 border border-brand-200 dark:bg-cyan-500/15 dark:border-cyan-400/40'
+                    : 'hover:bg-slate-50 dark:hover:bg-white/5 border border-transparent'
                 }`}
                 onClick={() => selectCampaign(camp)}
               >
                 <div className="min-w-0">
                   <p
                     className={`text-xs font-semibold truncate ${
-                      isSelected ? 'text-brand-800' : 'text-slate-800'
+                      isSelected
+                        ? 'text-brand-800 dark:text-cyan-100'
+                        : 'text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     {camp.brief.title}
@@ -354,37 +357,37 @@ export function PlannerApp() {
         </div>
 
         {/* Storage Mode, Live API Status & Active User */}
-        <div className="border-t border-slate-100 p-3.5 space-y-3 bg-slate-50/50">
+        <div className="border-t border-slate-100 dark:border-white/10 p-3.5 space-y-3 bg-slate-50/50 dark:bg-black/20">
           {storageInfo && (
             <div className="space-y-1.5 px-1">
-              <div className="flex items-center gap-2 text-[10px] text-emerald-700 font-medium">
+              <div className="flex items-center gap-2 text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 <span>Backend API connected</span>
               </div>
-              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+              <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
                 <Database className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">
                   Store:{' '}
-                  <strong className="text-slate-700 font-mono">{storageInfo.mode}</strong>
+                  <strong className="text-slate-700 dark:text-slate-200 font-mono">{storageInfo.mode}</strong>
                   {!storageInfo.durable && ' (ephemeral /tmp)'}
                 </span>
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200 p-2.5">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 p-2.5">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-900 truncate">{user.name}</p>
-              <p className="text-[10px] text-slate-500 font-mono truncate">{user.email}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{user.name}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">{user.email}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
               title="Sign out / Switch role"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 shrink-0"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-700 dark:hover:text-white shrink-0 transition"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -395,10 +398,10 @@ export function PlannerApp() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="bg-white border-b border-slate-200 px-5 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+        <header className="bg-white/90 dark:bg-[#0b1020]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-5 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 transition-colors duration-300">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-lg lg:text-xl font-semibold tracking-tight text-slate-900 truncate">
+              <h1 className="text-lg lg:text-xl font-semibold tracking-tight text-slate-900 dark:text-white truncate">
                 {activeCampaign ? activeCampaign.brief.title : 'New Event Campaign Brief'}
               </h1>
               {activeCampaign && (
@@ -411,21 +414,24 @@ export function PlannerApp() {
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {activeCampaign
                 ? `${activeCampaign.brief.eventType} · ${activeCampaign.brief.program} · Goal: ${activeCampaign.brief.registrationGoal} registrations`
                 : 'Turn an event brief into approved, compliant, ready-to-launch campaigns.'}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setChatOpen(true)}
-            className="btn-ai"
-          >
-            <Bot className="h-4 w-4 animate-bob" />
-            Ask AI Planner
-          </button>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setChatOpen(true)}
+              className="btn-ai"
+            >
+              <Bot className="h-4 w-4 animate-bob" />
+              Ask AI Planner
+            </button>
+          </div>
         </header>
 
         {/* Workflow Stepper */}
@@ -489,11 +495,13 @@ export function PlannerApp() {
       {toast && (
         <div
           key={toast.text}
-          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl overflow-hidden shadow-xl border bg-white animate-toast-in"
+          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl overflow-hidden shadow-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0d1324] animate-toast-in"
         >
           <div
             className={`px-4 py-3 text-xs font-medium flex items-center gap-2.5 ${
-              toast.type === 'ok' ? 'text-emerald-800' : 'text-rose-700'
+              toast.type === 'ok'
+                ? 'text-emerald-800 dark:text-emerald-300'
+                : 'text-rose-700 dark:text-rose-300'
             }`}
           >
             <span
