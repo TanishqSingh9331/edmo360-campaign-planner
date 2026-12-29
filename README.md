@@ -113,24 +113,7 @@ Copy `.env.example` to `.env.local` if you want to enable optional integrations:
 
 ---
 
-## Deploying to Vercel
 
-1. Push this repository to GitHub (or run `npx vercel` directly from the project folder).
-2. Import the repo in Vercel (framework preset: **Next.js** — auto-detected).
-3. Optionally configure `SESSION_SECRET`, `OPENAI_API_KEY`, and Upstash Redis env vars for durable production persistence across cold starts.
-4. Deploy. All routes work immediately out-of-the-box with the offline `TemplateGenerator`.
-
----
-
-## What I Would Build Next
-
-- **Postgres + Prisma/Drizzle storage** with row-level security and transactional audit logging instead of single-document state writes.
-- **SSO / OIDC authentication** (e.g., Auth.js / Okta) with real university directory group mapping and multi-tenant institution support.
-- **Version history & diff viewer** for edited ad copy and landing pages, plus comments/review threads for Legal and Compliance reviewers.
-- **Real ad platform integrations** (Google Ads API, Meta Marketing API, Slate CRM email export) behind dry-run / sandbox adapters.
-- **LLM-powered chat parsing & compliance remediation** that suggests one-click compliant rewrites for flagged copy.
-
----
 
 ## AI Tool Usage Disclosure
 
