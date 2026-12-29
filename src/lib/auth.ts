@@ -74,13 +74,19 @@ export function findDemoUserById(id: string): User | undefined {
   return DEMO_USERS.find((u) => u.id === id);
 }
 
+function shouldUseSecureCookie(): boolean {
+  if (process.env.COOKIE_SECURE === 'false') return false;
+  if (process.env.COOKIE_SECURE === 'true') return true;
+  return Boolean(process.env.VERCEL);
+}
+
 export function getSessionCookieConfig(token: string) {
   return {
     name: SESSION_COOKIE_NAME,
     value: token,
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookie(),
     path: '/',
     maxAge: SESSION_MAX_AGE_SECONDS,
   };
@@ -92,7 +98,7 @@ export function getClearSessionCookieConfig() {
     value: '',
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    secure: shouldUseSecureCookie(),
     path: '/',
     maxAge: 0,
   };
