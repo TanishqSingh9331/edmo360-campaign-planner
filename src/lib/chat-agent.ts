@@ -399,6 +399,52 @@ export async function handleChatCommand(
       paidBudget,
     };
 
+    let usedLlm = false;
+    if (provider === 'llm' && process.env.OPENAI_API_KEY?.trim()) {
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.OPENAI_API_KEY.trim()}`,
+          },
+          body: JSON.stringify({
+            model: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini',
+            temperature: 0.3,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Extract a Connected University event brief as JSON with keys: eventType (Webinar|Info Session|Virtual Open House|Campus Visit|Workshop), program, title, dateTime (YYYY-MM-DDTHH:MM), audience, registrationGoal (number), paidBudget (number).',
+              },
+              { role: 'user', content: message },
+            ],
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+          const raw = data.choices?.[0]?.message?.content;
+          if (raw) {
+            const parsed = JSON.parse(raw) as Partial<CampaignBrief>;
+            if (parsed.title) brief.title = String(parsed.title);
+            if (parsed.program) brief.program = String(parsed.program);
+            if (parsed.audience) brief.audience = String(parsed.audience);
+            if (parsed.dateTime) brief.dateTime = String(parsed.dateTime);
+            if (typeof parsed.registrationGoal === 'number' && parsed.registrationGoal >= 5) {
+              brief.registrationGoal = Math.round(parsed.registrationGoal);
+            }
+            if (typeof parsed.paidBudget === 'number' && parsed.paidBudget >= 0) {
+              brief.paidBudget = Math.round(parsed.paidBudget);
+            }
+            usedLlm = true;
+          }
+        }
+      } catch {
+        // Fall back cleanly to deterministic rule-based brief extraction
+      }
+    }
+
     const campaign = await service.createBriefAndRecommendations(user, brief, provider);
     const selected = campaign.recommendations.filter((r) => r.selected);
     const estTotal = selected.reduce((s, r) => s + r.estimatedRegistrations, 0);
@@ -415,7 +461,7 @@ export async function handleChatCommand(
         `Created brief: ${brief.title}`,
         `Generated ${campaign.recommendations.length} recommendations`,
       ],
-      providerUsed: 'rule-based',
+      providerUsed: usedLlm ? 'llm' : 'rule-based',
       pendingConfirmation: {
         id: `cfm_${crypto.randomBytes(4).toString('hex')}`,
         action: 'approve_plan',

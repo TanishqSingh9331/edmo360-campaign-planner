@@ -24,6 +24,7 @@ import type {
 } from '@/types/domain';
 import { CHANNEL_SPECS, LANDING_PAGE_LIMITS } from '@/lib/constants';
 import { hasEmailConsentField, runAssetChecks } from '@/lib/checks';
+import { truncateClean } from '@/lib/format';
 
 interface DraftsViewProps {
   campaign: Campaign;
@@ -237,10 +238,10 @@ export function DraftsView({
             {allApproved ? <ShieldCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
               {approvedCount} of {totalCount} Assets Approved
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               {allApproved
                 ? 'All assets passed Step 4 compliance checks. Launch is now unlocked.'
                 : 'Edit, regenerate, and approve every channel copy, landing page, and registration form.'}
@@ -273,24 +274,26 @@ export function DraftsView({
                 onClick={() => setSelectedId(asset.id)}
                 className={`w-full text-left card-interactive p-3.5 animate-fade-in-up ${
                   isSelected
-                    ? 'border-brand-500 ring-1 ring-brand-500/25 bg-white shadow-soft translate-x-1'
-                    : 'hover:border-slate-300 bg-white/85'
+                    ? 'border-indigo-500 ring-2 ring-indigo-500/25 bg-indigo-50/40 dark:bg-indigo-950/60 dark:border-indigo-400 shadow-sm'
+                    : 'hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div
                       className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                        isSelected ? 'bg-brand-50 text-brand-600 scale-110' : 'bg-slate-100 text-slate-500'
+                        isSelected
+                          ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900 truncate">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                         {asset.title}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5 capitalize">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 capitalize">
                         {asset.type.replace('_', ' ')} · v{asset.variant + 1} ({asset.provider})
                       </p>
                     </div>
@@ -327,12 +330,12 @@ export function DraftsView({
             }`}
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/80">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   {selectedAsset.title}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   {draftContent.kind === 'ad_copy'
                     ? CHANNEL_SPECS[draftContent.channel].limitNote
                     : draftContent.kind === 'registration_form'
@@ -420,10 +423,26 @@ export function DraftsView({
                         <label className="text-xs font-semibold text-slate-700">
                           {draftContent.channel === 'email' ? 'Subject Line' : 'Headline'}
                         </label>
-                        <CharCounter
-                          count={draftContent.headline.length}
-                          max={spec.limits.headline}
-                        />
+                        <div className="flex items-center gap-2">
+                          {!isLaunched && draftContent.headline.length > spec.limits.headline && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateDraft({
+                                  ...draftContent,
+                                  headline: truncateClean(draftContent.headline, spec.limits.headline),
+                                })
+                              }
+                              className="rounded bg-rose-100 dark:bg-rose-900/50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-200 transition"
+                            >
+                              Trim to {spec.limits.headline}
+                            </button>
+                          )}
+                          <CharCounter
+                            count={draftContent.headline.length}
+                            max={spec.limits.headline}
+                          />
+                        </div>
                       </div>
                       <input
                         type="text"
@@ -445,10 +464,29 @@ export function DraftsView({
                         <label className="text-xs font-semibold text-slate-700">
                           {draftContent.channel === 'email' ? 'Preheader' : 'Description'}
                         </label>
-                        <CharCounter
-                          count={draftContent.description.length}
-                          max={spec.limits.description}
-                        />
+                        <div className="flex items-center gap-2">
+                          {!isLaunched && draftContent.description.length > spec.limits.description && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateDraft({
+                                  ...draftContent,
+                                  description: truncateClean(
+                                    draftContent.description,
+                                    spec.limits.description
+                                  ),
+                                })
+                              }
+                              className="rounded bg-rose-100 dark:bg-rose-900/50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-200 transition"
+                            >
+                              Trim to {spec.limits.description}
+                            </button>
+                          )}
+                          <CharCounter
+                            count={draftContent.description.length}
+                            max={spec.limits.description}
+                          />
+                        </div>
                       </div>
                       <textarea
                         rows={2}

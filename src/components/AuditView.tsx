@@ -7,6 +7,8 @@ import { formatTimestamp } from '@/lib/format';
 
 interface AuditViewProps {
   logs: AuditEntry[];
+  activeCampaignId?: string;
+  activeCampaignTitle?: string;
   onRefresh: () => Promise<void>;
 }
 
@@ -24,12 +26,23 @@ const ACTION_BADGE: Record<AuditAction, string> = {
   CAMPAIGN_DELETED: 'bg-rose-50 text-rose-700 ring-rose-200',
 };
 
-export function AuditView({ logs, onRefresh }: AuditViewProps) {
+export function AuditView({
+  logs,
+  activeCampaignId,
+  activeCampaignTitle,
+  onRefresh,
+}: AuditViewProps) {
   const [query, setQuery] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
+  const [onlyActiveCampaign, setOnlyActiveCampaign] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+  const hasFilters = Boolean(query.trim() || actionFilter !== 'ALL' || onlyActiveCampaign);
+
   const filtered = logs.filter((entry) => {
+    if (onlyActiveCampaign && activeCampaignId && entry.campaignId !== activeCampaignId) {
+      return false;
+    }
     if (actionFilter !== 'ALL' && entry.action !== actionFilter) return false;
     if (!query.trim()) return true;
     const hay =
@@ -64,11 +77,11 @@ export function AuditView({ logs, onRefresh }: AuditViewProps) {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search user, action…"
-              className="input-field pl-8 py-1.5 w-48 text-xs"
+              className="input-field pl-8 py-1.5 w-44 focus:w-64 transition-all duration-300 text-xs"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -87,6 +100,33 @@ export function AuditView({ logs, onRefresh }: AuditViewProps) {
             <option value="CAMPAIGN_LAUNCHED">Campaign Launched</option>
             <option value="BRIEF_CREATED">Brief Created</option>
           </select>
+          {activeCampaignId && (
+            <button
+              type="button"
+              onClick={() => setOnlyActiveCampaign((v) => !v)}
+              title={activeCampaignTitle ? `Filter to ${activeCampaignTitle}` : 'Filter to active campaign'}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                onlyActiveCampaign
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200 dark:border-indigo-400'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              This campaign
+            </button>
+          )}
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setActionFilter('ALL');
+                setOnlyActiveCampaign(false);
+              }}
+              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline px-1.5"
+            >
+              Reset
+            </button>
+          )}
           <button
             type="button"
             disabled={refreshing}

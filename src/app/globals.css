@@ -6,133 +6,83 @@
   html,
   body {
     height: 100%;
-    transition: background-color 0.4s ease, color 0.35s ease;
+    transition: background-color 0.25s ease, color 0.2s ease;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
-    @apply bg-[#f4f6fc] text-slate-900 dark:bg-[#060913] dark:text-slate-100;
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
   }
 
   *:focus-visible {
-    outline: 2px solid #22d3ee;
+    outline: 2px solid #4f46e5;
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 via-brand-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-neon active:scale-[0.95] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none;
-    background-size: 200% 200%;
-    animation: gradientShift 4.5s ease infinite;
-  }
-  .btn-primary::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    animation: beamSweep 3.4s ease-in-out infinite;
-    pointer-events: none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:border-indigo-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.95] dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_18px_-4px_rgba(34,211,238,0.45)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-emerald {
-    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow-emerald active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
-    background-size: 200% 200%;
-    animation: gradientShift 4s ease infinite;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-150 hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ai {
-    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-400/50 bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-white shadow-[0_0_22px_-4px_rgba(99,102,241,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-[0_0_32px_-2px_rgba(34,211,238,0.85)] active:scale-[0.95];
-    background-size: 220% 220%;
-    animation: gradientShift 3.5s ease infinite, neonPulse 2.6s ease-in-out infinite;
-  }
-  .btn-ai::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-    animation: beamSweep 2.4s ease-in-out infinite;
-    pointer-events: none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition-colors duration-150 hover:bg-indigo-100 active:scale-[0.98] dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/60;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-150 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/25 disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900/40 dark:disabled:text-slate-500;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 disabled:bg-slate-100 disabled:text-slate-500 dark:disabled:bg-slate-900/50;
   }
 
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 dark:border-white/10 dark:bg-[#0d1324]/90 dark:shadow-[0_8px_30px_-10px_rgba(0,0,0,0.6)];
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 dark:border-slate-800 dark:bg-slate-900;
   }
 
   .card-interactive {
-    @apply card hover:-translate-y-1.5 hover:shadow-soft hover:border-indigo-400/70 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_28px_-6px_rgba(34,211,238,0.45)];
+    @apply card hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700;
   }
 
-  /* Animated moving grid on the dark hero panel */
-  .cyber-grid {
-    background-image:
-      linear-gradient(to right, rgba(99, 102, 241, 0.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(34, 211, 238, 0.18) 1px, transparent 1px);
-    background-size: 48px 48px;
-    animation: gridDrift 4s linear infinite;
-  }
-
-  /* Animated bright gradient text */
-  .text-gradient-animated {
-    background: linear-gradient(90deg, #67e8f9, #818cf8, #f472b6, #34d399, #67e8f9);
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gradientShift 5s ease infinite;
-  }
-
-  /* Sweeping diagonal sheen across glass cards */
-  .sheen-overlay {
-    position: relative;
-    overflow: hidden;
-  }
-  .sheen-overlay::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 35%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-    animation: beamSweep 4.2s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  /* Shimmering progress bar */
   .progress-shimmer {
     background-image: linear-gradient(
       90deg,
       rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 255, 255, 0.25) 50%,
       rgba(255, 255, 255, 0) 100%
     );
     background-size: 200% 100%;
-    animation: shimmer 1.6s linear infinite;
+    animation: shimmer 2s linear infinite;
   }
 
-  /* Animated dark ambient backdrop behind authenticated app */
   .dark-aurora-bg {
-    background:
-      radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.18), transparent 40%),
-      radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.14), transparent 36%),
-      radial-gradient(circle at 50% 92%, rgba(236, 72, 153, 0.1), transparent 42%),
-      #060913;
+    @apply bg-slate-950;
   }
 }
 
-.delay-50 { animation-delay: 60ms; }
-.delay-100 { animation-delay: 140ms; }
-.delay-150 { animation-delay: 220ms; }
-.delay-200 { animation-delay: 300ms; }
+/* Global high-contrast dark mode overrides across all tabs */
+.dark .text-slate-900 { color: #f8fafc; }
+.dark .text-slate-800 { color: #f1f5f9; }
+.dark .text-slate-700 { color: #e2e8f0; }
+.dark .text-slate-600 { color: #cbd5e1; }
+.dark .text-slate-500 { color: #94a3b8; }
+.dark .bg-white { background-color: #0f172a; }
+.dark .bg-white\/75 { background-color: rgba(15, 23, 42, 0.92); }
+.dark .bg-white\/85 { background-color: rgba(15, 23, 42, 0.95); }
+.dark .bg-slate-50 { background-color: #1e293b; }
+.dark .bg-slate-50\/70 { background-color: rgba(30, 41, 59, 0.85); }
+.dark .bg-slate-50\/50 { background-color: rgba(30, 41, 59, 0.75); }
+.dark .bg-slate-50\/40 { background-color: rgba(30, 41, 59, 0.7); }
+.dark .bg-slate-100 { background-color: #1e293b; }
+.dark .border-slate-100 { border-color: #1e293b; }
+.dark .border-slate-200 { border-color: #334155; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
+.dark .hover\:bg-slate-50\/70:hover { background-color: rgba(30, 41, 59, 0.7); }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
@@ -143,9 +93,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.45);
+  background: rgba(100, 116, 139, 0.4);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.7);
+  background: rgba(100, 116, 139, 0.65);
 }

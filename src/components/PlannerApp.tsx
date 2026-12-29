@@ -29,6 +29,7 @@ import { LaunchView } from './LaunchView';
 import { AuditView } from './AuditView';
 import { ChatPanel } from './ChatPanel';
 import { ThemeToggle } from './ThemeToggle';
+import { MagneticButton, SkeletonWorkspace } from './MotionPrimitives';
 
 function statusBadge(status: Campaign['status']) {
   switch (status) {
@@ -63,6 +64,7 @@ export function PlannerApp() {
   const [provider, setProvider] = useState<GeneratorProvider>('template');
 
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [campaignQuery, setCampaignQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [creatingNew, setCreatingNew] = useState(false);
   const [activeTab, setActiveTab] = useState<PlannerTab>('drafts');
@@ -250,14 +252,7 @@ export function PlannerApp() {
   }
 
   if (initializing) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f4f6fc] dark:dark-aurora-bg transition-colors duration-500">
-        <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-          <div className="h-5 w-5 rounded-full border-2 border-brand-600 dark:border-cyan-400 border-t-transparent animate-spin" />
-          Loading EDMO 360 Campaign Planner…
-        </div>
-      </div>
-    );
+    return <SkeletonWorkspace />;
   }
 
   if (!user) {
@@ -302,10 +297,28 @@ export function PlannerApp() {
 
         {/* Campaign List */}
         <div className="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+          <div className="px-1 pb-2">
+            <input
+              type="text"
+              placeholder="Filter campaigns…"
+              value={campaignQuery}
+              onChange={(e) => setCampaignQuery(e.target.value)}
+              className="input-field py-1.5 text-xs"
+            />
+          </div>
           <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Campaigns ({campaigns.length})
           </p>
-          {campaigns.map((camp) => {
+          {campaigns
+            .filter((c) => {
+              if (!campaignQuery.trim()) return true;
+              const q = campaignQuery.toLowerCase();
+              return (
+                c.brief.title.toLowerCase().includes(q) ||
+                c.brief.program.toLowerCase().includes(q)
+              );
+            })
+            .map((camp) => {
             const isSelected = !creatingNew && activeId === camp.id;
             return (
               <div
@@ -423,14 +436,14 @@ export function PlannerApp() {
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
-            <button
+            <MagneticButton
               type="button"
               onClick={() => setChatOpen(true)}
               className="btn-ai"
             >
               <Bot className="h-4 w-4 animate-bob" />
               Ask AI Planner
-            </button>
+            </MagneticButton>
           </div>
         </header>
 
@@ -486,7 +499,12 @@ export function PlannerApp() {
           )}
 
           {activeTab === 'audit' && (
-            <AuditView logs={auditLogs} onRefresh={refreshAudit} />
+            <AuditView
+              logs={auditLogs}
+              activeCampaignId={activeCampaign?.id}
+              activeCampaignTitle={activeCampaign?.brief.title}
+              onRefresh={refreshAudit}
+            />
           )}
         </main>
       </div>

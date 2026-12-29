@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardList,
@@ -19,6 +20,26 @@ interface StepperProps {
 }
 
 export function Stepper({ activeTab, onSelect, campaign }: StepperProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pill, setPill] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useEffect(() => {
+    const el = tabRefs.current[activeTab];
+    const container = containerRef.current;
+    if (el && container) {
+      setPill({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        ready: true,
+      });
+    }
+  }, [activeTab, campaign?.status, campaign?.assets.length]);
+
   const hasRecs = Boolean(campaign && campaign.recommendations.length > 0);
   const planApproved =
     campaign?.status === 'PLAN_APPROVED' || campaign?.status === 'LAUNCHED';
@@ -80,19 +101,29 @@ export function Stepper({ activeTab, onSelect, campaign }: StepperProps) {
   ];
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+    <div ref={containerRef} className="relative flex items-center gap-2 overflow-x-auto pb-1">
+      {pill.ready && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 bottom-1 rounded-xl border border-brand-500/80 bg-indigo-50/75 dark:border-cyan-400/70 dark:bg-cyan-500/15 shadow-[0_0_20px_-6px_rgba(34,211,238,0.55)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+          style={{ left: pill.left, width: pill.width }}
+        />
+      )}
       {steps.map((step) => {
         const Icon = step.icon;
         const isActive = activeTab === step.id;
         return (
           <button
             key={step.id}
+            ref={(node) => {
+              tabRefs.current[step.id] = node;
+            }}
             type="button"
             disabled={!step.enabled}
             onClick={() => onSelect(step.id)}
-            className={`group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-250 shrink-0 ${
+            className={`relative z-10 group flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-250 shrink-0 ${
               isActive
-                ? 'border-brand-500 bg-indigo-50/90 text-brand-800 shadow-[0_0_20px_-6px_rgba(99,102,241,0.5)] -translate-y-0.5 dark:border-cyan-400/70 dark:bg-cyan-500/15 dark:text-cyan-100 dark:shadow-[0_0_22px_-6px_rgba(34,211,238,0.65)]'
+                ? 'border-transparent bg-transparent text-brand-800 dark:text-cyan-100'
                 : step.enabled
                 ? 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.96] dark:border-white/10 dark:bg-[#0d1324]/85 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:bg-slate-800/80'
                 : 'border-slate-200/60 bg-slate-50 text-slate-400 cursor-not-allowed dark:border-white/5 dark:bg-slate-900/40 dark:text-slate-600'
