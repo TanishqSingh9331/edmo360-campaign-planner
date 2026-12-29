@@ -36,6 +36,16 @@ export function handleApiError(err: unknown) {
     );
   }
 
+  if (err instanceof SyntaxError) {
+    return NextResponse.json(
+      {
+        error: 'Malformed JSON payload in request body.',
+        code: 'INVALID_JSON',
+      },
+      { status: 400 }
+    );
+  }
+
   console.error('[EDMO360 API Error]', err);
   return NextResponse.json(
     {

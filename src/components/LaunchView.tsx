@@ -57,8 +57,9 @@ export function LaunchView({ campaign, onLaunch, onJumpToDrafts }: LaunchViewPro
     const { launch } = campaign;
     return (
       <div className="space-y-5">
-        <div className="rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white p-6 lg:p-7 shadow-soft">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white p-6 lg:p-7 shadow-soft relative overflow-hidden animate-scale-in">
+          <div className="absolute inset-0 progress-shimmer opacity-25 pointer-events-none" />
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium mb-3">
                 <span className="h-2 w-2 rounded-full bg-emerald-200 animate-pulse" />
@@ -255,8 +256,8 @@ export function LaunchView({ campaign, onLaunch, onJumpToDrafts }: LaunchViewPro
 
       {/* Confirmation Modal */}
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md card p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="w-full max-w-md card p-6 shadow-xl animate-scale-in">
             <div className="flex items-start justify-between">
               <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <Rocket className="h-5 w-5" />

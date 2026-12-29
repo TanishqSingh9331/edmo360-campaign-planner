@@ -172,7 +172,13 @@ export function ChatPanel({
   }
 
   return (
-    <div className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-40 flex justify-end">
+      {/* Animated Backdrop */}
+      <div
+        className="absolute inset-0 bg-slate-900/25 backdrop-blur-[2px] animate-fade-in"
+        onClick={onClose}
+      />
+      <div className="relative z-10 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl flex flex-col animate-slide-in-right">
       {/* Header */}
       <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
         <div className="flex items-center gap-2.5">
@@ -200,7 +206,7 @@ export function ChatPanel({
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+            className={`flex flex-col animate-fade-in-up ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
               className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
@@ -324,6 +330,7 @@ export function ChatPanel({
           <Send className="h-4 w-4" />
         </button>
       </form>
+      </div>
     </div>
   );
 }

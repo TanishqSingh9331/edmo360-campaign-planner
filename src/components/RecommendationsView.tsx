@@ -87,6 +87,17 @@ export function RecommendationsView({
     setError(null);
     setApproving(true);
     try {
+      // Flush any edited budget fields before approving so edits are never raced/lost
+      for (const rec of campaign.recommendations) {
+        const raw = budgetDrafts[rec.id];
+        if (raw !== undefined) {
+          const numeric = Math.max(0, Math.round(Number(raw) || 0));
+          if (numeric !== rec.budget) {
+            await onUpdateRec(rec.id, { budget: numeric });
+          }
+        }
+      }
+      setBudgetDrafts({});
       await onApprovePlan();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not approve plan.');
@@ -132,9 +143,9 @@ export function RecommendationsView({
                 {goalDiff >= 0 ? `+${goalDiff} surplus` : `${goalDiff} short`}
               </span>
             </div>
-            <div className="mt-2.5 h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="mt-2.5 h-2.5 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${
+                className={`h-full rounded-full transition-all duration-500 progress-shimmer ${
                   goalDiff >= 0 ? 'bg-emerald-500' : 'bg-brand-500'
                 }`}
                 style={{ width: `${goalPct}%` }}
@@ -221,7 +232,7 @@ export function RecommendationsView({
 
       {/* Channel Recommendation Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {campaign.recommendations.map((rec) => {
+        {campaign.recommendations.map((rec, idx) => {
           const spec = CHANNEL_SPECS[rec.channel];
           const draftValue = budgetDrafts[rec.id];
           const liveBudget = draftValue !== undefined ? Math.max(0, Number(draftValue) || 0) : rec.budget;
@@ -231,7 +242,8 @@ export function RecommendationsView({
           return (
             <div
               key={rec.id}
-              className={`card p-5 transition ${
+              style={{ animationDelay: `${idx * 45}ms` }}
+              className={`card-interactive p-5 animate-fade-in-up ${
                 rec.selected
                   ? 'border-brand-400 ring-1 ring-brand-500/20 bg-white'
                   : 'border-slate-200 bg-white/75 opacity-85 hover:opacity-100'

@@ -62,20 +62,34 @@ export function DraftsView({
   const [approving, setApproving] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [flashMode, setFlashMode] = useState<'none' | 'emerald' | 'indigo'>('none');
+  const [shakeKey, setShakeKey] = useState(0);
 
   const selectedAsset = useMemo(
     () => campaign.assets.find((a) => a.id === selectedId) ?? campaign.assets[0],
     [campaign.assets, selectedId]
   );
 
+  // Only reset feedback when switching to a DIFFERENT asset
+  useEffect(() => {
+    setFeedback(null);
+    setFlashMode('none');
+  }, [selectedAsset?.id]);
+
+  // Sync editor content whenever the selected asset changes or updates from the server
   useEffect(() => {
     if (selectedAsset) {
       setSelectedId(selectedAsset.id);
       setDraftContent(structuredClone(selectedAsset.content));
       setDirty(false);
-      setFeedback(null);
     }
   }, [selectedAsset?.id, selectedAsset?.updatedAt]);
+
+  function triggerFlash(mode: 'emerald' | 'indigo') {
+    setFlashMode('none');
+    requestAnimationFrame(() => setFlashMode(mode));
+    window.setTimeout(() => setFlashMode('none'), 900);
+  }
 
   const isLaunched = campaign.status === 'LAUNCHED';
   const liveIssues = useMemo(
@@ -100,15 +114,17 @@ export function DraftsView({
     try {
       await onEditAsset(selectedAsset.id, draftContent);
       setDirty(false);
+      triggerFlash('indigo');
       setFeedback({
         type: 'ok',
-        text: 'Saved changes. Prior approval (if any) was reset to Draft until re-approved.',
+        text: 'Changes saved to backend. Prior approval (if any) was reset to Draft until re-approved.',
       });
     } catch (err) {
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Failed to save changes.',
       });
+      setShakeKey((k) => k + 1);
     } finally {
       setSaving(false);
     }
@@ -126,6 +142,7 @@ export function DraftsView({
           type: 'error',
           text: err instanceof Error ? err.message : 'Failed to save edits before approval.',
         });
+        setShakeKey((k) => k + 1);
         setSaving(false);
         return;
       } finally {
@@ -137,15 +154,17 @@ export function DraftsView({
     setFeedback(null);
     try {
       await onApproveAsset(selectedAsset.id);
+      triggerFlash('emerald');
       setFeedback({
         type: 'ok',
-        text: `"${selectedAsset.title}" passed all compliance checks and is now approved.`,
+        text: `"${selectedAsset.title}" passed all server compliance checks and is now APPROVED.`,
       });
     } catch (err) {
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Approval blocked by compliance checks.',
       });
+      setShakeKey((k) => k + 1);
     } finally {
       setApproving(false);
     }
@@ -157,15 +176,17 @@ export function DraftsView({
     setFeedback(null);
     try {
       await onRegenerateAsset(selectedAsset.id, provider);
+      triggerFlash('indigo');
       setFeedback({
         type: 'ok',
-        text: `Regenerated "${selectedAsset.title}" with fresh ${provider} copy. Review and approve when ready.`,
+        text: `Regenerated "${selectedAsset.title}" (v${selectedAsset.variant + 2}) via ${provider}. Review and approve when ready.`,
       });
     } catch (err) {
       setFeedback({
         type: 'error',
         text: err instanceof Error ? err.message : 'Failed to regenerate asset.',
       });
+      setShakeKey((k) => k + 1);
     } finally {
       setRegenerating(false);
     }
@@ -294,7 +315,15 @@ export function DraftsView({
 
         {/* Asset Editor & Live Compliance Inspector */}
         {selectedAsset && draftContent && (
-          <div className="lg:col-span-8 card overflow-hidden">
+          <div
+            className={`lg:col-span-8 card overflow-hidden transition-all duration-300 ${
+              flashMode === 'emerald'
+                ? 'animate-flash-emerald border-emerald-300'
+                : flashMode === 'indigo'
+                ? 'animate-flash-indigo border-brand-300'
+                : ''
+            }`}
+          >
             {/* Header */}
             <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
               <div>
@@ -310,11 +339,11 @@ export function DraftsView({
                 </p>
               </div>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-200 ${
                   liveIssues.length > 0
                     ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
                     : selectedAsset.status === 'APPROVED' && !dirty
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 animate-scale-in'
                     : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
                 }`}
               >
@@ -337,7 +366,12 @@ export function DraftsView({
             <div className="p-5 space-y-5">
               {/* Compliance Check Banner */}
               {liveIssues.length > 0 ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+                <div
+                  key={`issues-${shakeKey}`}
+                  className={`rounded-xl border border-rose-200 bg-rose-50 p-4 ${
+                    shakeKey > 0 ? 'animate-shake' : 'animate-fade-in'
+                  }`}
+                >
                   <div className="flex items-center gap-2 text-xs font-semibold text-rose-800 mb-2">
                     <AlertTriangle className="h-4 w-4" />
                     Approval Blocked — {liveIssues.length} Compliance Issue
@@ -355,7 +389,7 @@ export function DraftsView({
                   </ul>
                 </div>
               ) : (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 flex items-center gap-2 text-xs font-medium text-emerald-800">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 flex items-center gap-2 text-xs font-medium text-emerald-800 animate-fade-in">
                   <ShieldCheck className="h-4 w-4 shrink-0" />
                   All Step 4 compliance checks passed (character limits, no admission/outcome promises, email consent verified).
                 </div>
@@ -363,7 +397,8 @@ export function DraftsView({
 
               {feedback && (
                 <div
-                  className={`rounded-lg px-4 py-2.5 text-xs font-medium border ${
+                  key={feedback.text}
+                  className={`rounded-lg px-4 py-2.5 text-xs font-medium border animate-fade-in-up ${
                     feedback.type === 'ok'
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : 'bg-rose-50 border-rose-200 text-rose-700'

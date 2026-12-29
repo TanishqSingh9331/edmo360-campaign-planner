@@ -353,16 +353,25 @@ export function PlannerApp() {
           })}
         </div>
 
-        {/* Storage Mode & Active User */}
+        {/* Storage Mode, Live API Status & Active User */}
         <div className="border-t border-slate-100 p-3.5 space-y-3 bg-slate-50/50">
           {storageInfo && (
-            <div className="flex items-center gap-2 text-[10px] text-slate-500 px-1">
-              <Database className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">
-                Store:{' '}
-                <strong className="text-slate-700 font-mono">{storageInfo.mode}</strong>
-                {!storageInfo.durable && ' (ephemeral /tmp)'}
-              </span>
+            <div className="space-y-1.5 px-1">
+              <div className="flex items-center gap-2 text-[10px] text-emerald-700 font-medium">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span>Backend API connected</span>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <Database className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">
+                  Store:{' '}
+                  <strong className="text-slate-700 font-mono">{storageInfo.mode}</strong>
+                  {!storageInfo.durable && ' (ephemeral /tmp)'}
+                </span>
+              </div>
             </div>
           )}
 
@@ -424,23 +433,11 @@ export function PlannerApp() {
           <Stepper activeTab={activeTab} onSelect={setActiveTab} campaign={activeCampaign} />
         </div>
 
-        {/* Toast */}
-        {toast && (
-          <div className="px-5 lg:px-8 pt-3">
-            <div
-              className={`rounded-lg border px-4 py-2.5 text-xs font-medium ${
-                toast.type === 'ok'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-rose-200 bg-rose-50 text-rose-700'
-              }`}
-            >
-              {toast.text}
-            </div>
-          </div>
-        )}
-
-        {/* Active View */}
-        <main className="flex-1 p-5 lg:p-8 pt-5 max-w-6xl w-full">
+        {/* Active View with Smooth Tab Transition */}
+        <main
+          key={`${activeCampaign?.id ?? 'new'}-${activeTab}`}
+          className="flex-1 p-5 lg:p-8 pt-5 max-w-6xl w-full animate-fade-in-up"
+        >
           {activeTab === 'brief' && (
             <BriefForm
               key={activeCampaign?.id ?? 'new'}
@@ -487,6 +484,32 @@ export function PlannerApp() {
           )}
         </main>
       </div>
+
+      {/* Floating Animated Toast */}
+      {toast && (
+        <div
+          key={toast.text}
+          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl overflow-hidden shadow-xl border bg-white animate-toast-in"
+        >
+          <div
+            className={`px-4 py-3 text-xs font-medium flex items-center gap-2.5 ${
+              toast.type === 'ok' ? 'text-emerald-800' : 'text-rose-700'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full shrink-0 ${
+                toast.type === 'ok' ? 'bg-emerald-500' : 'bg-rose-500'
+              }`}
+            />
+            <span>{toast.text}</span>
+          </div>
+          <div
+            className={`h-0.5 animate-progress-shrink ${
+              toast.type === 'ok' ? 'bg-emerald-500' : 'bg-rose-500'
+            }`}
+          />
+        </div>
+      )}
 
       {/* Stretch Agentic Chat Drawer */}
       <ChatPanel

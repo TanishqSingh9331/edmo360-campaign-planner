@@ -34,7 +34,7 @@ export function AccessDeniedView({ user, onLogout }: AccessDeniedViewProps) {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb] flex items-center justify-center p-6">
-      <div className="w-full max-w-xl card p-8">
+      <div className="w-full max-w-xl card p-8 animate-scale-in">
         <div className="flex items-start justify-between gap-4">
           <div className="h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
             <ShieldAlert className="h-6 w-6" />
@@ -89,7 +89,10 @@ export function AccessDeniedView({ user, onLogout }: AccessDeniedViewProps) {
           </div>
 
           {probeResult && (
-            <div className="mt-3 rounded-lg bg-slate-900 p-3 text-xs font-mono text-slate-100 overflow-x-auto">
+            <div
+              key={`${probeResult.endpoint}-${probeResult.status}`}
+              className="mt-3 rounded-lg bg-slate-900 p-3 text-xs font-mono text-slate-100 overflow-x-auto animate-fade-in-up"
+            >
               <div className="flex items-center justify-between text-slate-400 mb-1.5">
                 <span>{probeResult.endpoint}</span>
                 <span className="text-rose-400 font-semibold">
